@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MATH SYSTEM · LIVE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #07070e;
+            color: #f0f0f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: #07070e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: #14141e;
+            padding: 44px 28px;
+            border-radius: 32px;
+            border: 1px solid #2a2a3a;
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        .login-box .brand {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .login-box .sub {
+            font-size: 13px;
+            color: #6b6b7a;
+            margin: 4px 0 20px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 60px;
+            border: 1px solid #2a2a3a;
+            background: #0d0d16;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .login-box input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.12);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            border: none;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #0a0a12;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: 0.3s;
+        }
+
+        .login-box button:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        .login-box .error {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 14px;
+            display: none;
+        }
+
+        #appLayer {
+            display: none;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .app-wrap {
+            background: #11111c;
+            border-radius: 32px;
+            padding: 22px 18px 26px;
+            border: 1px solid #222233;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .app-header .logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .app-header .mode-badge {
+            background: #1e1e2e;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #fbbf24;
+            border: 1px solid #fbbf2433;
+            letter-spacing: 0.5px;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .pred-card {
+            background: linear-gradient(145deg, #1a1a2a, #10101c);
+            border-radius: 28px;
+            padding: 28px 16px 20px;
+            text-align: center;
+            border: 1px solid #2a2a3a;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pred-card::after {
+            content: '';
+            position: absolute;
+            top: -60%;
+            right: -30%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.04), transparent 60%);
+            pointer-events: none;
+        }
+
+        .pred-card .label {
+            font-size: 11px;
+            color: #6b6b7a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .pred-card .value {
+            font-size: 64px;
+            font-weight: 900;
+            margin: 4px 0 2px;
+            letter-spacing: 10px;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .pred-card .value.big {
+            color: #34d399;
+            text-shadow: 0 0 50px rgba(52, 211, 153, 0.2);
+        }
+
+        .pred-card .value.small {
+            color: #60a5fa;
+            text-shadow: 0 0 50px rgba(96, 165, 250, 0.2);
+        }
+
+        .pred-card .value.loading {
+            color: #6b6b7a;
+            animation: pulseText 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .pred-card .detail {
+            font-size: 14px;
+            color: #94a3b8;
+            background: #1a1a28;
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            position: relative;
+            margin-top: 2px;
+        }
+
+        .pred-card .detail .hl {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: #161620;
+            border-radius: 18px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid #222233;
+        }
+
+        .stat-box .s-label {
+            font-size: 9px;
+            color: #6b6b7a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-box .s-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 4px;
+            color: #e8e8f0;
+            letter-spacing: 1px;
+        }
+
+        .stat-box .s-value .accent {
+            color: #fbbf24;
+        }
+
+        .using-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            background: #0d0d18;
+            border-radius: 16px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            border: 1px solid #1a1a28;
+        }
+
+        .using-bar .label {
+            font-size: 12px;
+            color: #6b6b7a;
+            font-weight: 500;
+        }
+
+        .using-bar .type-badge {
+            font-size: 16px;
+            font-weight: 800;
+            padding: 2px 20px;
+            border-radius: 40px;
+        }
+
+        .using-bar .type-badge.big-type {
+            color: #34d399;
+            background: #34d3991a;
+            border: 1px solid #34d39933;
+        }
+
+        .using-bar .type-badge.small-type {
+            color: #60a5fa;
+            background: #60a5fa1a;
+            border: 1px solid #60a5fa33;
+        }
+
+        .using-bar .type-badge.waiting-type {
+            color: #6b6b7a;
+            background: #1a1a28;
+            border: 1px solid #2a2a3a;
+        }
+
+        .history-section .h-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-section .h-header .title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .history-section .h-header .badge-info {
+            font-size: 11px;
+            color: #6b6b7a;
+            background: #1a1a28;
+            padding: 3px 14px;
+            border-radius: 40px;
+        }
+
+        .history-table-wrap {
+            background: #0a0a14;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #1a1a28;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .history-table-wrap::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-table-wrap::-webkit-scrollbar-track {
+            background: #0a0a14;
+        }
+
+        .history-table-wrap::-webkit-scrollbar-thumb {
+            background: #2a2a3a;
+            border-radius: 10px;
+        }
+
+        .history-table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .history-table-wrap th {
+            background: #11111e;
+            color: #6b6b7a;
+            font-weight: 600;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 6px;
+            border-bottom: 1px solid #1a1a28;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .history-table-wrap td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid #11111e;
+            color: #c8c8d4;
+        }
+
+        .history-table-wrap tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table-wrap .win {
+            color: #34d399;
+            font-weight: 700;
+        }
+
+        .history-table-wrap .lose {
+            color: #f87171;
+            font-weight: 700;
+        }
+
+        .history-table-wrap .type-big {
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        .history-table-wrap .type-small {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .history-table-wrap .empty td {
+            color: #4a4a5a;
+            padding: 24px 6px;
+            font-size: 13px;
+        }
+
+        .app-footer {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 10px;
+            color: #3a3a4a;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 420px) {
+            .pred-card .value {
+                font-size: 48px;
+                letter-spacing: 6px;
+            }
+            .stats-grid {
+                gap: 8px;
+            }
+            .stat-box .s-value {
+                font-size: 16px;
+            }
+            .app-wrap {
+                padding: 16px 12px 20px;
+            }
+            .using-bar {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .history-table-wrap table {
+                font-size: 11px;
+            }
+            .history-table-wrap td,
+            .history-table-wrap th {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div id="loginLayer" class="login-overlay">
+        <div class="login-box">
+            <div class="brand">✦ MATH SYSTEM</div>
+            <div class="sub">LIVE PREDICTOR</div>
+            <input type="password" id="keyInput" placeholder="🔑 Access Key">
+            <button onclick="handleLogin()">➜ Enter</button>
+            <div id="loginError" class="error">⚠️ Invalid key. Contact @Zen_th76</div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appLayer">
+        <div class="app-wrap">
+
+            <div class="app-header">
+                <div class="logo">✦ MATH SYSTEM</div>
+                <div class="mode-badge">⚡ LIVE</div>
+            </div>
+
+            <div class="pred-card">
+                <div class="label">🔮 NEXT FORECAST</div>
+                <div id="nextPred" class="value loading">---</div>
+                <div id="confValue" class="detail">⏳ Loading data...</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="s-label">Period</div>
+                    <div class="s-value" id="currPeriod">--------</div>
+                </div>
+                <div class="stat-box">
+                    <div class="s-label">⏳ Left</div>
+                    <div class="s-value" id="timer">00</div>
+                </div>
+            </div>
+
+            <div class="using-bar">
+                <span class="label">📊 Using</span>
+                <span id="usingType" class="type-badge waiting-type">WAITING</span>
+                <span class="label">from last 10 rounds</span>
+            </div>
+
+            <div class="history-section">
+                <div class="h-header">
+                    <span class="title">📋 Last 10 Results</span>
+                    <span class="badge-info" id="historyStatus">10 rounds</span>
+                </div>
+                <div class="history-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Period</th>
+                                <th>Result</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr class="empty"><td colspan="5">⏳ Waiting for data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="app-footer">
+                <span>Last result determines which type to sum · BIG → sum BIGs · SMALL → sum SMALLs</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        const API_URL = 'https://draw.ar-lottery01.com/TrxWinGo/TrxWinGo_1M/GetHistoryIssuePage.json';
+
+        let lastPeriod = '';
+        let lastTenRounds = [];
+        let historyEntries = [];
+        let lastResult = null;
+        let currentPrediction = '';
+        let isRunning = false;
+
+        // ============================================================
+        function hexToDec(ch) {
+            const map = { '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9,
+                'a': 10, 'b': 11, 'c': 12, 'd': 13, 'e': 14, 'f': 15 };
+            return map[ch.toLowerCase()] ?? 0;
+        }
+
+        function sumHexDigits(str) {
+            let total = 0;
+            for (let ch of str) {
+                total += hexToDec(ch);
+            }
+            return total;
+        }
+
+        function getResultType(num) {
+            return num >= 5 ? 'BIG' : 'SMALL';
+        }
+
+        function getDigitSum(n) {
+            let s = Math.abs(n);
+            while (s > 9) {
+                s = String(s).split('').reduce((a, b) => a + Number(b), 0);
+            }
+            return s;
+        }
+
+        function predictFromSum(sum) {
+            const digit = getDigitSum(sum);
+            return digit >= 5 ? 'BIG' : 'SMALL';
+        }
+
+        // ============================================================
+        async function fetchAndProcess() {
+            try {
+                const url = `${API_URL}?ts=${Date.now()}`;
+                const resp = await fetch(url);
+                if (!resp.ok) throw new Error('Network error');
+                const json = await resp.json();
+
+                if (!json.data?.list?.length) return;
+
+                const list = json.data.list;
+
+                const rounds = [];
+                for (let i = 0; i < Math.min(list.length, 10); i++) {
+                    const item = list[i];
+                    const raw = item.number;
+                    const num = parseInt(raw, 16);
+                    if (!isNaN(num)) {
+                        const type = getResultType(num);
+                        rounds.push({
+                            period: item.issueNumber,
+                            number: num,
+                            raw: raw,
+                            type: type,
+                            digitSum: sumHexDigits(raw),
+                        });
+                    }
+                }
+
+                if (rounds.length === 0) return;
+
+                const latest = rounds[0];
+                lastResult = {
+                    type: latest.type,
+                    number: latest.number,
+                    period: latest.period,
+                    raw: latest.raw,
+                };
+
+                lastTenRounds = rounds;
+
+                let sum = 0;
+                let count = 0;
+                let usingType = '';
+
+                if (lastResult.type === 'BIG') {
+                    usingType = 'BIG';
+                    for (let r of rounds) {
+                        if (r.type === 'BIG') {
+                            sum += r.digitSum;
+                            count++;
+                        }
+                    }
+                } else {
+                    usingType = 'SMALL';
+                    for (let r of rounds) {
+                        if (r.type === 'SMALL') {
+                            sum += r.digitSum;
+                            count++;
+                        }
+                    }
+                }
+
+                let prediction = '---';
+                if (sum > 0) {
+                    prediction = predictFromSum(sum);
+                } else {
+                    prediction = lastResult.type === 'BIG' ? 'SMALL' : 'BIG';
+                }
+                currentPrediction = prediction;
+
+                // --- Update history with all 10 rounds ---
+                if (latest.period && latest.period !== lastPeriod) {
+                    // Replace entire history with current 10 rounds
+                    const newHistory = rounds.map((r, index) => {
+                        // Check if this round was a win (prediction matches actual)
+                        // We use the prediction from the previous cycle, but for display
+                        // we just show the actual result type
+                        const isWin = (r.type === currentPrediction);
+                        return {
+                            period: r.period,
+                            resultDisplay: `${r.raw}`,
+                            type: r.type,
+                            winStatus: isWin,
+                            index: index + 1,
+                        };
+                    });
+                    historyEntries = newHistory;
+                    if (historyEntries.length > 20) historyEntries.pop();
+                }
+                lastPeriod = latest.period;
+
+                updateUI(prediction, sum, count, usingType, rounds);
+
+            } catch (err) {
+                console.error('Fetch error:', err);
+                document.getElementById('nextPred').textContent = '⚠️';
+                document.getElementById('nextPred').className = 'value';
+                document.getElementById('confValue').innerHTML = '❌ Connection error';
+            }
+        }
+
+        // ============================================================
+        function updateUI(prediction, sum, count, usingType, rounds) {
+            const predEl = document.getElementById('nextPred');
+            const confEl = document.getElementById('confValue');
+            const usingEl = document.getElementById('usingType');
+
+            predEl.textContent = prediction;
+            predEl.className = 'value';
+            if (prediction === 'BIG') predEl.classList.add('big');
+            else if (prediction === 'SMALL') predEl.classList.add('small');
+            else predEl.classList.add('loading');
+
+            const digit = getDigitSum(sum);
+            confEl.innerHTML = `∑ = <span class="hl">${sum}</span> · Digit Sum = <span class="hl">${digit}</span> → ${prediction}`;
+
+            usingEl.textContent = usingType;
+            usingEl.className = 'type-badge';
+            if (usingType === 'BIG') {
+                usingEl.classList.add('big-type');
+            } else if (usingType === 'SMALL') {
+                usingEl.classList.add('small-type');
+            } else {
+                usingEl.classList.add('waiting-type');
+            }
+
+            if (lastResult) {
+                const nextPeriod = (BigInt(lastResult.period) + 1n).toString();
+                document.getElementById('currPeriod').textContent = nextPeriod;
+            }
+
+            const remaining = 60 - new Date().getUTCSeconds();
+            document.getElementById('timer').textContent = String(remaining).padStart(2, '0');
+
+            renderHistory(rounds);
+        }
+
+        // ============================================================
+        function renderHistory(rounds) {
+            const tbody = document.getElementById('historyBody');
+            if (!tbody) return;
+
+            if (!rounds || rounds.length === 0) {
+                tbody.innerHTML = `<tr class="empty"><td colspan="5">⏳ No data yet...</td></tr>`;
+                return;
+            }
+
+            // Show all 10 rounds with WIN/LOSE based on prediction
+            const rows = rounds.map((r, idx) => {
+                const typeClass = r.type === 'BIG' ? 'type-big' : 'type-small';
+                // Check if prediction matches this round's type
+                const isWin = (r.type === currentPrediction);
+                const statusClass = isWin ? 'win' : 'lose';
+                const statusText = isWin ? '✅ WIN' : '❌ LOSE';
+                return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${r.period.slice(-6)}</td>
+                            <td>${r.raw}</td>
+                            <td class="${typeClass}">${r.type}</td>
+                            <td class="${statusClass}">${statusText}</td>
+                        </tr>
+                    `;
+            }).join('');
+
+            tbody.innerHTML = rows;
+        }
+
+        // ============================================================
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+
+            fetchAndProcess();
+
+            setInterval(async () => {
+                const sec = new Date().getUTCSeconds();
+                const remaining = 60 - sec;
+                document.getElementById('timer').textContent = String(remaining).padStart(2, '0');
+
+                if (remaining === 59 || remaining === 58 || remaining <= 3 || !lastPeriod) {
+                    await fetchAndProcess();
+                }
+            }, 1000);
+        }
+
+        // ============================================================
+        function initApp() {
+            startTimer();
+        }
+
+        // ============================================================
+        function handleLogin() {
+            const key = document.getElementById('keyInput').value.trim();
+            const errorEl = document.getElementById('loginError');
+
+            if (key === 'Vip File999') {
+                document.getElementById('loginLayer').style.display = 'none';
+                document.getElementById('appLayer').style.display = 'block';
+                initApp();
+            } else {
+                errorEl.style.display = 'block';
+                setTimeout(() => { errorEl.style.display = 'none'; }, 3000);
+            }
+        }
+
+        document.getElementById('keyInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        window.handleLogin = handleLogin;
+    </script>
+
+</body>
+</html>
